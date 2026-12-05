@@ -23,9 +23,9 @@ dependencies:
   share_plus: ^13.3.1
   shamsi_date: ^1.1.1
   url_launcher: ^6.3.2
-  flutter_map: ^8.3.0
+  flutter_map: ^8.4.0
   path_provider: ^2.1.6
-  latlong2: ^0.9.1
+  latlong2: ^0.10.1
   # Push notifications without Google services (ADR-0008).
   unifiedpush: ^6.2.1
   # 23.x needs compileSdk 37.
