@@ -78,6 +78,20 @@ async def _setup_roles(admin_url: str, owner_pw: str, app_pw: str) -> None:
 
 
 RESET_STATEMENTS = [
+    # 0019_billing; the trigger on users goes with its function.
+    "DROP FUNCTION IF EXISTS billing_user_deleted() CASCADE",
+    "DROP TABLE IF EXISTS billing_intents, billing_purchase_tokens, billing_purchases, "
+    "entitlement_grants CASCADE",
+    "DROP FUNCTION IF EXISTS entitlement_active(uuid, text)",
+    "DROP FUNCTION IF EXISTS billing_intent_create(uuid, text, bytea)",
+    "DROP FUNCTION IF EXISTS billing_intent_consume(uuid, text, bytea)",
+    "DROP FUNCTION IF EXISTS billing_purchase_bind(uuid, text, text, text, text, timestamptz, "
+    "timestamptz)",
+    "DROP FUNCTION IF EXISTS billing_purchase_list(uuid)",
+    "DROP FUNCTION IF EXISTS billing_purchase_due(uuid)",
+    "DROP FUNCTION IF EXISTS billing_purchase_refresh(uuid, uuid, timestamptz, text, timestamptz)",
+    "DROP FUNCTION IF EXISTS billing_assert_caller(uuid, boolean)",
+    "DROP FUNCTION IF EXISTS billing_assert_caller(uuid)",  # the signature before the lock flag
     # 0018_chat; the trigger on users goes with its function.
     "DROP FUNCTION IF EXISTS chat_user_deleted() CASCADE",
     "DROP TABLE IF EXISTS chat_former_senders, chat_reads, chat_hidden, chat_reactions, "
@@ -316,13 +330,15 @@ def no_receipts(db_env: DbEnv) -> None:
     """For tests that downgrade: 0009 refuses while a receipt exists, 0010 while the ledger
     has a row, 0011 while the fund has one, 0012 while there is a debt and 0015 while a
     transfer has a receipt, 0017 while an event has a cover, 0018 while a chat message exists,
-    and earlier tests leave some."""
+    0019 while a purchase exists, and earlier tests leave some."""
     asyncio.run(
         wipe(
             db_env.admin_url,
             "TRUNCATE expense_receipts, event_guest_dues, ledger_lines, ledger_entries, "
             "ledger_transfers, fund_custodian_offers, ledger_debts, transfer_receipts, "
-            "event_covers, chat_former_senders, chat_reads, chat_hidden, chat_reactions, "
+            "event_covers, billing_intents, billing_purchase_tokens, billing_purchases, "
+            "entitlement_grants, "
+            "chat_former_senders, chat_reads, chat_hidden, chat_reactions, "
             "chat_mentions, chat_messages, chat_conversations",
         )
     )

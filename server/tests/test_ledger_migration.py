@@ -194,7 +194,7 @@ async def test_the_upgrade_posts_the_events_that_are_finalized_already(
     assert await asyncio.to_thread(_schema, db_env.admin_url) == schema
     # The head: the refusal also rolls back the downgrade of the later, empty migrations.
     assert await admin_query(db_env.admin_url, "SELECT version_num FROM alembic_version") == [
-        ("0018_chat",)
+        ("0019_billing",)
     ]
 
 

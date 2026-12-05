@@ -85,6 +85,7 @@ async def test_the_downgrade_refuses_while_a_message_exists(world: World, db_env
     assert "I must not be lost" not in str(excinfo.value)
     assert await asyncio.to_thread(_schema, db_env.admin_url) == schema
     assert await admin_query(db_env.admin_url, "SELECT count(*) FROM chat_messages") == [(1,)]
+    # The head: the refusal also rolls back the downgrade of the later, empty migration.
     assert await admin_query(db_env.admin_url, "SELECT version_num FROM alembic_version") == [
-        ("0018_chat",)
+        ("0019_billing",)
     ]

@@ -122,7 +122,7 @@ async def test_the_downgrade_is_refused_while_the_fund_is_in_use(
     assert await fund_state(db_env) == data
     assert await asyncio.to_thread(_schema, db_env.admin_url) == schema
     assert await admin_query(db_env.admin_url, "SELECT version_num FROM alembic_version") == [
-        ("0018_chat",)
+        ("0019_billing",)
     ]
 
 

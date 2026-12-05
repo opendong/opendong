@@ -794,7 +794,7 @@ async def test_the_downgrade_refuses_while_a_receipt_exists(db_env: DbEnv, world
     assert await asyncio.to_thread(_schema, db_env.admin_url) == schema
     assert await keys_stored(db_env) == rows
     assert await admin_query(db_env.admin_url, "SELECT version_num FROM alembic_version") == [
-        ("0018_chat",)
+        ("0019_billing",)
     ]
 
 

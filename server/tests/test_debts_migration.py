@@ -136,7 +136,7 @@ async def test_the_downgrade_is_refused_while_there_are_debts_or_payments(
     assert await asyncio.to_thread(_schema, db_env.admin_url) == schema
     # The newest revision: the refusal also rolls back the downgrade of the later migrations.
     assert await admin_query(db_env.admin_url, "SELECT version_num FROM alembic_version") == [
-        ("0018_chat",)
+        ("0019_billing",)
     ]
 
 

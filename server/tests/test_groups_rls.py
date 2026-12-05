@@ -328,5 +328,6 @@ async def test_security_definer_functions(db_env: DbEnv) -> None:
     )
     # 0002, 0003, 0005, 0007, 0008, 0010, 0011, 0012, 0013, 0015, 0016 and 0018 (22 of the
     # module, 6 of the host: event_visible_to, the four chat host functions and the deletion
-    # trigger function); that of 0017 is in FUNCTIONS.
-    assert total == len(FUNCTIONS) + 4 + 3 + 2 + 3 + 8 + 6 + 12 + 4 + 7 + 2 + 9 + 28
+    # trigger function) and 0019 (7 for the app, a helper and a trigger function); that of 0017
+    # is in FUNCTIONS.
+    assert total == len(FUNCTIONS) + 4 + 3 + 2 + 3 + 8 + 6 + 12 + 4 + 7 + 2 + 9 + 28 + 9
