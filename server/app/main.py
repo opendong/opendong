@@ -14,6 +14,7 @@ from sqlalchemy import text
 
 from app.auth import routes as auth_routes
 from app.auth.setup import build_auth
+from app.billing.setup import check_billing
 from app.chat import routes as chat_routes
 from app.chat.gateway import ChatGateway
 from app.chat.redis_publisher import RedisChatPublisher
@@ -84,6 +85,7 @@ def create_app(
         sending = None
         gateway = None
         try:
+            check_billing(settings)
             app.state.auth, created_redis = build_auth(
                 settings,
                 sessionmaker,

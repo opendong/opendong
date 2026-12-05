@@ -77,6 +77,19 @@ class Settings(BaseSettings):
     push_allowed_origins: str | None = None
     # How often the background sweeper retries queued object deletions.
     object_sweep_interval_seconds: int = Field(default=300, ge=1, le=86400)
+    # Paid modules on Cafe Bazaar (ADR-0011). The API token is read from the file named by
+    # OPENDONG_BAZAAR_API_TOKEN_FILE and has no plain-value setting. It is read lazily
+    # (`read_bazaar_token`), so a missing file means "billing not configured", not a crash.
+    bazaar_package_name: str = "io.github.opendong.dongino"
+    bazaar_api_token_file: Path | None = None
+    bazaar_base_url: str = "https://pardakht.cafebazaar.ir/devapi/v2/api"
+    # Off: every entitlement check passes (a self-hosted fork never meets a paywall). Refused at
+    # startup unless billing is configured (app.billing.setup).
+    entitlement_enforced: bool = False
+    # The irreversible day-15 deletion of an ended media entitlement stays off until confirmed.
+    billing_delete_enabled: bool = False
+    # Use the active-subscriptions endpoint (documented by Bazaar with OAuth only).
+    bazaar_use_active_subscriptions: bool = False
 
     @field_validator("database_url")
     @classmethod
@@ -84,6 +97,22 @@ class Settings(BaseSettings):
         if not value.get_secret_value().strip():
             raise ValueError("must not be empty")  # never echo the value
         return value
+
+    @property
+    def billing_configured(self) -> bool:
+        """True only when the Bazaar token file exists and is not empty."""
+        path = self.bazaar_api_token_file
+        try:
+            return path is not None and path.is_file() and path.stat().st_size > 0
+        except OSError:
+            return False
+
+    def read_bazaar_token(self) -> SecretStr | None:
+        """The token from its file, or None when billing is not configured."""
+        path = self.bazaar_api_token_file
+        if path is None or not self.billing_configured:
+            return None
+        return SecretStr(path.read_text(encoding="utf-8").strip())
 
     @classmethod
     def settings_customise_sources(
